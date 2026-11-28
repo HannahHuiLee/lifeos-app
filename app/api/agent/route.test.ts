@@ -1,4 +1,4 @@
-//Agent Route 输入边界测试: 这一小步只测试 HTTP 输入，不进入 LLM 或数据库。
+// Route tests mock the model and dispatcher; no API or database access.
 
 import {
     beforeEach,
@@ -67,6 +67,7 @@ vi.mock('@/lib/agent-tools', () => {
         AgentToolError: MockAgentToolError,
         agentTools: [],
         executeAgentTool: executeAgentToolMock,
+        classifyAgentToolExecutionError: () => 'tool_execution_failed',
     };
 });
 
@@ -241,17 +242,17 @@ describe('POST /api/agent', () => {
 
         expect(body.trace).toMatchObject({
             status: 'completed',
-            model: 'test-model',
             toolCallCount: 1,
-            finalResponseId: 'response-final',
             steps: [
+                { step: 'request_validation', status: 'succeeded' },
+                { step: 'model_request', status: 'succeeded' },
                 {
-                    responseId: 'response-tool-call',
-                    callId: 'call-1',
+                    step: 'tool_call',
+                    status: 'succeeded',
                     toolName: 'get_recent_reflections',
-                    argumentKeys: ['limit'],
                     resultCount: 1,
                 },
+                { step: 'model_request', status: 'succeeded' },
             ],
         });
 
@@ -291,7 +292,10 @@ describe('POST /api/agent', () => {
             'Reflection 是对经历进行回顾和思考。'
         );
         expect(body.trace.toolCallCount).toBe(0);
-        expect(body.trace.steps).toEqual([]);
+        expect(body.trace.steps).toMatchObject([
+            { step: 'request_validation', status: 'succeeded' },
+            { step: 'model_request', status: 'succeeded' },
+        ]);
 
         expect(
             executeAgentToolMock
@@ -436,10 +440,15 @@ describe('POST /api/agent', () => {
         );
 
         expect(body.trace).toMatchObject({
-            status: 'tool_limit_exceeded',
+            status: 'rejected',
+            errorCode: 'tool_limit_exceeded',
             toolCallCount: 4,
         });
-        expect(body.trace.steps).toHaveLength(4);
+        expect(body.trace.steps.filter((step: { step: string }) => step.step === 'tool_call'))
+            .toHaveLength(5);
+        expect(body.trace.steps.at(-1)).toMatchObject({
+            status: 'rejected', errorCode: 'tool_limit_exceeded',
+        });
 
         // 初始模型请求 + 四次 Observation 后的模型请求
         expect(createResponseMock).toHaveBeenCalledTimes(5);

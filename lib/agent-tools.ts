@@ -1,8 +1,36 @@
 import { prisma } from '@/lib/prisma';
+import { Prisma } from '@/lib/prisma-generated';
 import { z } from 'zod';
 
 const DEFAULT_REFLECTION_LIMIT = 5;
 const MAX_REFLECTION_LIMIT = 20;
+
+// Classify only errors observed at the database query boundary. Keep the original
+// exception unchanged so existing callers retain their current error behavior.
+const databaseUnavailableErrors = new WeakSet<object>();
+const DATABASE_UNAVAILABLE_CODES = new Set(['P1001', 'P1002', 'P1003']);
+
+function rememberDatabaseFailure(error: unknown): void {
+    const code = error instanceof Prisma.PrismaClientInitializationError
+        ? error.errorCode
+        : error instanceof Prisma.PrismaClientKnownRequestError
+            ? error.code
+            : undefined;
+
+    if (code && DATABASE_UNAVAILABLE_CODES.has(code) && typeof error === 'object' && error !== null) {
+        databaseUnavailableErrors.add(error);
+    }
+}
+
+// Execution failures only: authorization/validation errors retain AgentToolError.
+// No message matching or raw error data leaves this classifier.
+export function classifyAgentToolExecutionError(
+    error: unknown
+): 'database_unavailable' | 'tool_execution_failed' {
+    return typeof error === 'object' && error !== null && databaseUnavailableErrors.has(error)
+        ? 'database_unavailable'
+        : 'tool_execution_failed';
+}
 
 export type GetRecentReflectionsInput = {
     limit?: number;
@@ -30,6 +58,9 @@ export async function getRecentReflections(
             content: true,
             createdAt: true,
         },
+    }).catch((error: unknown) => {
+        rememberDatabaseFailure(error);
+        throw error;
     });
 
     return reflections.map((reflection) => ({
