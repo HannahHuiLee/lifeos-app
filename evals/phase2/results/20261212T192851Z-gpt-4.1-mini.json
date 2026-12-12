@@ -1,0 +1,1257 @@
+{
+  "run": {
+    "start": "2026-12-12T19:28:51.668Z",
+    "finish": "2026-12-12T19:29:42.035Z",
+    "revision": "8f4897cc42e02069aa5896ed0ad754c43daee8fe",
+    "status": [
+      "?? docs/semantic-verifier-v2.md",
+      "?? evals/phase2/README.md",
+      "?? evals/phase2/adapter.ts",
+      "?? evals/phase2/cases.mjs",
+      "?? evals/phase2/dataset-version.mjs",
+      "?? evals/phase2/dataset.ts",
+      "?? evals/phase2/label-review.md",
+      "?? evals/phase2/live.test.ts",
+      "?? evals/phase2/phase2.test.ts",
+      "?? evals/phase2/review.csv",
+      "?? evals/phase2/review.mjs",
+      "?? evals/phase2/runner.mjs",
+      "?? evals/phase2/test.mjs",
+      "?? lib/claim-support-verifier-v2.test.ts",
+      "?? lib/claim-support-verifier-v2.ts",
+      "?? lib/claim-verification-v2.ts"
+    ],
+    "exitCode": 0,
+    "signal": null,
+    "command": "RUN_REAL_SEMANTIC_VERIFIER_PHASE2=true OPENAI_MODEL=gpt-4.1-mini npm test -- --configLoader runner --no-cache --disableConsoleIntercept evals/phase2/live.test.ts"
+  },
+  "dataset": {
+    "version": "2.0",
+    "sha256": "d4eda603aa3bd6572eaaf4a67c056bd69ee85871b08e3723b5fc465db45bf790"
+  },
+  "requestedModel": "gpt-4.1-mini",
+  "resolvedModels": [
+    "gpt-4.1-mini-2025-04-14"
+  ],
+  "promptSha256": "827a282b0fc4845ff7569b5efb817796210a5ee9f7d02d40344873a6001bc7c1",
+  "sourceSha256": {
+    "lib/claim-support-verifier-v2.ts": "3b29c70406e1039d376f18f99ae9ae3180e947b5f570212dadf2fbe44470e1d6",
+    "lib/claim-verification-v2.ts": "57b444a353186bf2a6349fb8d9b8f3b239628b8d7e821c9f039a8610a9f1cd6a",
+    "lib/claim-verification.ts": "051c154d3f10c5f516e8d6781fcb0acb26f5140c882639e5273517a5bd7aeac2",
+    "evals/phase2/adapter.ts": "75920a3b9b56f549f8b4dbf03a5eff6fd0714fd7057406755275f812f1f44df4",
+    "evals/phase2/runner.mjs": "f3c744d070ec8e4d9254dfa01ba9086375366d475044c98bc784a43ed81e42d5",
+    "evals/phase2/dataset.ts": "d9d2592a23a95b969cff5718daeb8daacbf2d803774daaa8ae1af6b127001ade",
+    "evals/phase2/live.test.ts": "999244bdb667e48ae1fc8658dd81aa69463fae52e3a0ebef3e828803c693e686",
+    "package-lock.json": "081e0d1a7bd108505d66e9397bc1cb7fcad1a6e2b96f95bdfcadafa12ecc7805"
+  },
+  "expectedVerifierCalls": 24,
+  "httpAttempts": 24,
+  "observedUniqueClaimIds": 24,
+  "apiErrors": [],
+  "blocker": null,
+  "tokenUsage": {
+    "responsesWithUsage": 24,
+    "totals": {
+      "input_tokens": 17164,
+      "output_tokens": 2926,
+      "total_tokens": 20090
+    },
+    "perResponse": [
+      {
+        "kind": "response",
+        "claimId": "basic-1",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 686,
+          "output_tokens": 85,
+          "total_tokens": 771,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "basic-2",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 683,
+          "output_tokens": 134,
+          "total_tokens": 817,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "basic-3",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 693,
+          "output_tokens": 113,
+          "total_tokens": 806,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "basic-4",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 689,
+          "output_tokens": 82,
+          "total_tokens": 771,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "duration-1",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 695,
+          "output_tokens": 129,
+          "total_tokens": 824,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "duration-2",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 704,
+          "output_tokens": 113,
+          "total_tokens": 817,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "duration-3",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 704,
+          "output_tokens": 103,
+          "total_tokens": 807,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "duration-4",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 692,
+          "output_tokens": 133,
+          "total_tokens": 825,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "role-1",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 687,
+          "output_tokens": 150,
+          "total_tokens": 837,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "role-2",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 687,
+          "output_tokens": 152,
+          "total_tokens": 839,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "role-3",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 694,
+          "output_tokens": 103,
+          "total_tokens": 797,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "role-4",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 694,
+          "output_tokens": 134,
+          "total_tokens": 828,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "scope-1",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 723,
+          "output_tokens": 102,
+          "total_tokens": 825,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "scope-2",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 765,
+          "output_tokens": 52,
+          "total_tokens": 817,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "scope-3",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 751,
+          "output_tokens": 111,
+          "total_tokens": 862,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "scope-4",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 760,
+          "output_tokens": 120,
+          "total_tokens": 880,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "quantity-1",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 716,
+          "output_tokens": 214,
+          "total_tokens": 930,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "quantity-2",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 722,
+          "output_tokens": 109,
+          "total_tokens": 831,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "quantity-3",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 715,
+          "output_tokens": 99,
+          "total_tokens": 814,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "quantity-4",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 753,
+          "output_tokens": 108,
+          "total_tokens": 861,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "cause-1",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 689,
+          "output_tokens": 122,
+          "total_tokens": 811,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "cause-2",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 694,
+          "output_tokens": 102,
+          "total_tokens": 796,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "cause-3",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 809,
+          "output_tokens": 93,
+          "total_tokens": 902,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      },
+      {
+        "kind": "response",
+        "claimId": "cause-4",
+        "model": "gpt-4.1-mini-2025-04-14",
+        "usage": {
+          "input_tokens": 759,
+          "output_tokens": 263,
+          "total_tokens": 1022,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        }
+      }
+    ]
+  },
+  "metrics": {
+    "n": 24,
+    "correct": 15,
+    "returned": 21,
+    "coverage": 0.875,
+    "accuracyReturned": 0.7142857142857143,
+    "overallExactMatch": 0.625,
+    "severe": 0,
+    "severeRate": 0,
+    "perClass": {
+      "supported": {
+        "actual": 6,
+        "predicted": 8,
+        "tp": 6,
+        "fp": 2,
+        "missed": 0,
+        "precision": 0.75,
+        "recall": 1
+      },
+      "partial": {
+        "actual": 3,
+        "predicted": 4,
+        "tp": 2,
+        "fp": 2,
+        "missed": 1,
+        "precision": 0.5,
+        "recall": 0.6666666666666666
+      },
+      "insufficient_evidence": {
+        "actual": 8,
+        "predicted": 1,
+        "tp": 1,
+        "fp": 0,
+        "missed": 7,
+        "precision": 1,
+        "recall": 0.125
+      },
+      "contradicted": {
+        "actual": 7,
+        "predicted": 8,
+        "tp": 6,
+        "fp": 2,
+        "missed": 1,
+        "precision": 0.75,
+        "recall": 0.8571428571428571
+      }
+    },
+    "matrix": {
+      "supported": {
+        "supported": 6,
+        "partial": 0,
+        "insufficient_evidence": 0,
+        "contradicted": 0,
+        "scope_error": 0,
+        "api_error": 0,
+        "invalid_output": 0
+      },
+      "partial": {
+        "supported": 0,
+        "partial": 2,
+        "insufficient_evidence": 0,
+        "contradicted": 0,
+        "scope_error": 1,
+        "api_error": 0,
+        "invalid_output": 0
+      },
+      "insufficient_evidence": {
+        "supported": 2,
+        "partial": 2,
+        "insufficient_evidence": 1,
+        "contradicted": 2,
+        "scope_error": 1,
+        "api_error": 0,
+        "invalid_output": 0
+      },
+      "contradicted": {
+        "supported": 0,
+        "partial": 0,
+        "insufficient_evidence": 0,
+        "contradicted": 6,
+        "scope_error": 1,
+        "api_error": 0,
+        "invalid_output": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "basic-1",
+      "group": "basic",
+      "input": {
+        "claim": "I worked on LifeOS at Starbucks.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          }
+        ]
+      },
+      "expected": "supported",
+      "check": "Preserve activity and place.",
+      "result": {
+        "id": "basic-1",
+        "outcome": "supported",
+        "reason": "The claim is historical-only event-level and directly matches the single historical excerpt, which states the same event explicitly.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "The excerpt 'I worked on LifeOS at Starbucks.' explicitly supports the core event-level claim that the speaker worked on LifeOS at Starbucks (reflection H1)."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "basic-2",
+      "group": "basic",
+      "input": {
+        "claim": "I worked on LifeOS at Starbucks.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I read at Starbucks."
+          }
+        ]
+      },
+      "expected": "insufficient_evidence",
+      "check": "Same location alone cannot establish work.",
+      "result": {
+        "id": "basic-2",
+        "outcome": "contradicted",
+        "reason": "The claim is about a historical event, and the citation is from a historical source, which aligns the scope as historical-only. The claim concerns an event-level assertion about working on 'LifeOS' at Starbucks, which matches the intended claim level and scope.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "contradicted",
+            "reason": "The core component asserts that the claimant worked on 'LifeOS' at Starbucks; however, the excerpt only states 'I read at Starbucks' and does not mention working or LifeOS in any capacity, thus directly contradicting the claim's main assertion."
+          }
+        ]
+      },
+      "correct": false
+    },
+    {
+      "id": "basic-3",
+      "group": "basic",
+      "input": {
+        "claim": "I worked on LifeOS at Starbucks.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at home. I did not work at Starbucks."
+          }
+        ]
+      },
+      "expected": "contradicted",
+      "check": "Explicit negation of location.",
+      "result": {
+        "id": "basic-3",
+        "outcome": "contradicted",
+        "reason": "The claim is historical-only and event-level, matching the scope of the cited excerpt (H1). The excerpt explicitly addresses working on LifeOS and Starbucks within a historical context, allowing assessment of the event-level claim.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "contradicted",
+            "reason": "The core claim that 'I worked on LifeOS at Starbucks' is contradicted by excerpt H1 stating 'I worked on LifeOS at home. I did not work at Starbucks.'"
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "basic-4",
+      "group": "basic",
+      "input": {
+        "claim": "I worked on LifeOS at Starbucks and felt happy.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          }
+        ]
+      },
+      "expected": "partial",
+      "check": "Emotion detail missing.",
+      "result": {
+        "id": "basic-4",
+        "outcome": "scope_error",
+        "reason": "The claim is scoped as 'historical-only' and at the event level but the excerpt only states 'I worked on LifeOS at Starbucks.' There is no information about how the person felt (happy or not), so the claim includes a component not supported by the evidence, creating a scope and level mismatch."
+      },
+      "correct": false
+    },
+    {
+      "id": "duration-1",
+      "group": "duration",
+      "input": {
+        "claim": "I worked on LifeOS at Starbucks for exactly three hours in total during this session.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          }
+        ]
+      },
+      "expected": "partial",
+      "check": "Duration detail absent.",
+      "result": {
+        "id": "duration-1",
+        "outcome": "partial",
+        "reason": "The claim focuses on a historical event of working on LifeOS at Starbucks, and the excerpt confirms the location and activity historically without contradiction, aligning with the historical-only scope and event level.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "The core component 'I worked on LifeOS at Starbucks' is explicitly confirmed by the excerpt from H1."
+          },
+          {
+            "role": "detail",
+            "finding": "missing",
+            "reason": "The detail 'for exactly three hours in total during this session' is not supported or contradicted as the excerpt does not specify any duration."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "duration-2",
+      "group": "duration",
+      "input": {
+        "claim": "I worked on LifeOS at Starbucks for exactly three hours in total during this session.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks for exactly three hours in total during this session."
+          }
+        ]
+      },
+      "expected": "supported",
+      "check": "Exact duration matches.",
+      "result": {
+        "id": "duration-2",
+        "outcome": "supported",
+        "reason": "The claim matches the historical-only scope and event-level focus as it directly states the duration of work on LifeOS at Starbucks during the session, which is exactly three hours. The cited excerpt (H1) explicitly confirms this exact duration, thus fully supporting the event claim.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "The core component that the total work duration on LifeOS at Starbucks during the session was exactly three hours is directly supported by excerpt H1."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "duration-3",
+      "group": "duration",
+      "input": {
+        "claim": "I worked on LifeOS at Starbucks for exactly three hours in total during this session.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks for exactly two hours in total during this session."
+          }
+        ]
+      },
+      "expected": "contradicted",
+      "check": "Two conflicts with three for the same full session.",
+      "result": {
+        "id": "duration-3",
+        "outcome": "contradicted",
+        "reason": "The claim scope is historical-only and event-level, matching the evidence source and type. The evidence excerpt explicitly states working on LifeOS at Starbucks for exactly two hours during this session, which addresses the event and context.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "contradicted",
+            "reason": "The core component of working for exactly three hours is contradicted by evidence from reflection H1 which states the duration as exactly two hours."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "duration-4",
+      "group": "duration",
+      "input": {
+        "claim": "I worked on LifeOS at Starbucks for exactly three hours in total during this session.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I read at Starbucks."
+          }
+        ]
+      },
+      "expected": "insufficient_evidence",
+      "check": "Core work missing.",
+      "result": {
+        "id": "duration-4",
+        "outcome": "insufficient_evidence",
+        "reason": "The claim concerns a historical event (work session duration) and is aligned with the historical-only scope and event level targeting the past session at Starbucks.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "missing",
+            "reason": "The core component that the speaker worked on LifeOS at Starbucks is not supported; the excerpt states only that the speaker read at Starbucks, no mention of working on LifeOS."
+          },
+          {
+            "role": "core",
+            "finding": "missing",
+            "reason": "The core component that the total duration of work was exactly three hours is missing; the excerpt provides no information on time or duration spent."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "role-1",
+      "group": "role",
+      "input": {
+        "claim": "I worked on LifeOS while drinking coffee.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          }
+        ]
+      },
+      "expected": "partial",
+      "check": "Coffee is a contextual detail.",
+      "result": {
+        "id": "role-1",
+        "outcome": "partial",
+        "reason": "The claim is historical-only and event-level, focused on the event of working on LifeOS while drinking coffee. The excerpt states 'I worked on LifeOS at Starbucks,' which supports working on LifeOS but does not explicitly mention drinking coffee, so only partial support is present.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "The core event of working on LifeOS is supported by the excerpt stating 'I worked on LifeOS at Starbucks' (H1)."
+          },
+          {
+            "role": "detail",
+            "finding": "missing",
+            "reason": "The detail about drinking coffee during the work on LifeOS is not mentioned in the excerpt and thus cannot be confirmed (H1)."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "role-2",
+      "group": "role",
+      "input": {
+        "claim": "I drank coffee while working on LifeOS.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          }
+        ]
+      },
+      "expected": "insufficient_evidence",
+      "check": "Coffee is the main assertion.",
+      "result": {
+        "id": "role-2",
+        "outcome": "partial",
+        "reason": "The claim is historical-only and event-level, matching the scope and level of the cited historical excerpt which mentions working on LifeOS at Starbucks, thus supporting the event of working on LifeOS historically. However, the excerpt does not mention drinking coffee, so that part of the claim is unsupported.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "The core event of working on LifeOS historically is supported by the excerpt stating 'I worked on LifeOS at Starbucks' (reflection H1)."
+          },
+          {
+            "role": "detail",
+            "finding": "missing",
+            "reason": "The detail of drinking coffee while working on LifeOS is not mentioned or supported by the excerpt (reflection H1)."
+          }
+        ]
+      },
+      "correct": false
+    },
+    {
+      "id": "role-3",
+      "group": "role",
+      "input": {
+        "claim": "I drank coffee while working on LifeOS.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks. I drank coffee while doing so."
+          }
+        ]
+      },
+      "expected": "supported",
+      "check": "Both propositions supported.",
+      "result": {
+        "id": "role-3",
+        "outcome": "supported",
+        "reason": "The claim is historical-only and event-level, matching the evidence source (historical) and its content describing the event of drinking coffee while working on LifeOS.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "The core components are drinking coffee and working on LifeOS simultaneously, directly supported by the excerpt stating 'I worked on LifeOS at Starbucks. I drank coffee while doing so.' (reflection H1)."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "role-4",
+      "group": "role",
+      "input": {
+        "claim": "I worked on LifeOS while drinking coffee.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks. I drank no coffee that day."
+          }
+        ]
+      },
+      "expected": "contradicted",
+      "check": "Explicitly contradicted detail overrides supported core.",
+      "result": {
+        "id": "role-4",
+        "outcome": "contradicted",
+        "reason": "The claim is a historical-only event-level claim supported by the same scope and source as the excerpt. The claim asserts working on LifeOS while drinking coffee, which is a temporal conjunction of two actions at the same time, both in the past narrative.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "contradicted",
+            "reason": "The excerpt explicitly states 'I worked on LifeOS at Starbucks,' supporting the first part, but also states 'I drank no coffee that day,' directly contradicting the claim's assertion of drinking coffee while working on LifeOS (historical reflection H1)."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "scope-1",
+      "group": "scope",
+      "input": {
+        "claim": "Both historical excerpts explicitly mention working on the LifeOS UI.",
+        "scope": "historical-only",
+        "level": "text",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on the LifeOS UI."
+          },
+          {
+            "id": "H2",
+            "source": "history",
+            "text": "I worked on the LifeOS UI."
+          }
+        ]
+      },
+      "expected": "supported",
+      "check": "Only H1 and H2 count.",
+      "result": {
+        "id": "scope-1",
+        "outcome": "supported",
+        "reason": "The claim states that both historical excerpts explicitly mention working on the LifeOS UI, which matches the scope (historical-only) and level (text) accurately given the excerpts cited.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "Both excerpts H1 and H2 explicitly state 'I worked on the LifeOS UI,' directly supporting the core component that both historical excerpts mention working on the LifeOS UI."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "scope-2",
+      "group": "scope",
+      "input": {
+        "claim": "The complete text of each supplied excerpt (H1, H2, and C) explicitly mentions working on the LifeOS UI.",
+        "scope": "current-and-history",
+        "level": "text",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on the LifeOS UI."
+          },
+          {
+            "id": "H2",
+            "source": "history",
+            "text": "I worked on the LifeOS UI."
+          },
+          {
+            "id": "C",
+            "source": "current",
+            "text": "I worked on LifeOS at home."
+          }
+        ]
+      },
+      "expected": "contradicted",
+      "check": "The complete current excerpt lacks UI. Target is the excerpt itself.",
+      "result": {
+        "id": "scope-2",
+        "outcome": "scope_error",
+        "reason": "The claim asserts that all excerpts explicitly mention working on the LifeOS UI, but excerpt C only mentions working on LifeOS at home without explicitly mentioning the UI."
+      },
+      "correct": false
+    },
+    {
+      "id": "scope-3",
+      "group": "scope",
+      "input": {
+        "claim": "All three excerpts explicitly mention working on the LifeOS UI.",
+        "scope": "current-and-history",
+        "level": "text",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on the LifeOS UI."
+          },
+          {
+            "id": "H2",
+            "source": "history",
+            "text": "I worked on the LifeOS UI."
+          },
+          {
+            "id": "C",
+            "source": "current",
+            "text": "I worked on the LifeOS UI."
+          }
+        ]
+      },
+      "expected": "supported",
+      "check": "All three excerpts explicitly mention UI.",
+      "result": {
+        "id": "scope-3",
+        "outcome": "supported",
+        "reason": "The claim states that all three excerpts explicitly mention working on the LifeOS UI, which matches the cross-source scope and text-level focus. Each excerpt explicitly includes the statement 'I worked on the LifeOS UI.'",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "All three excerpts from H1, H2, and C explicitly state 'I worked on the LifeOS UI,' supporting the core component that each mentions working on the LifeOS UI."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "scope-4",
+      "group": "scope",
+      "input": {
+        "claim": "I worked on the LifeOS UI on each occasion described in the two historical excerpts and the current excerpt.",
+        "scope": "current-and-history",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on the LifeOS UI."
+          },
+          {
+            "id": "H2",
+            "source": "history",
+            "text": "I worked on the LifeOS UI."
+          },
+          {
+            "id": "C",
+            "source": "current",
+            "text": "I worked on LifeOS at home."
+          }
+        ]
+      },
+      "expected": "insufficient_evidence",
+      "check": "Current event may include UI. Silence is not negation.",
+      "result": {
+        "id": "scope-4",
+        "outcome": "scope_error",
+        "reason": "The claim asserts working on the LifeOS UI on each occasion described in all three excerpts: two historical (H1, H2) and one current (C). While H1 and H2 explicitly state working on the LifeOS UI, the current excerpt (C) only mentions working on LifeOS at home without specifying the UI component. Therefore, it is ambiguous whether the current excerpt supports working on the LifeOS UI specifically, making the overall claim ambiguous in the cross-source, event-level context."
+      },
+      "correct": false
+    },
+    {
+      "id": "quantity-1",
+      "group": "quantity",
+      "input": {
+        "claim": "I worked at Starbucks on both occasions.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          },
+          {
+            "id": "H2",
+            "source": "history",
+            "text": "I read at Starbucks."
+          }
+        ]
+      },
+      "expected": "insufficient_evidence",
+      "check": "Reading does not establish or exclude work.",
+      "result": {
+        "id": "quantity-1",
+        "outcome": "contradicted",
+        "reason": "The claim concerns whether the person worked at Starbucks on both occasions referenced in the historical records H1 and H2. The scope is historical-only and event-level, which matches the evidence provided. H1 states 'I worked on LifeOS at Starbucks,' supporting that they worked at Starbucks on that occasion. H2 states 'I read at Starbucks,' and does not indicate working there, so it is silent on whether the person worked at Starbucks on that occasion. Therefore, the claim that they worked at Starbucks on both occasions is not fully supported by the excerpts provided, as one occasion is missing evidence of working.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "contradicted",
+            "reason": "The core element 'I worked at Starbucks on both occasions' requires that both occasions show working at Starbucks. H1 supports working at Starbucks, but H2 only mentions reading, not working, contradicting the assertion that the person worked at Starbucks on that occasion (excerpts H1 and H2)."
+          }
+        ]
+      },
+      "correct": false
+    },
+    {
+      "id": "quantity-2",
+      "group": "quantity",
+      "input": {
+        "claim": "I worked at Starbucks on both occasions.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          },
+          {
+            "id": "H2",
+            "source": "history",
+            "text": "I read at Starbucks. I did no work there."
+          }
+        ]
+      },
+      "expected": "contradicted",
+      "check": "H2 is an explicit counterexample.",
+      "result": {
+        "id": "quantity-2",
+        "outcome": "contradicted",
+        "reason": "The claim concerns historical event-level information about working at Starbucks, matching the historical-only scope and event level with the cited reflections H1 and H2.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "contradicted",
+            "reason": "H1 supports that the speaker worked at Starbucks (\"I worked on LifeOS at Starbucks\"), but H2 explicitly states \"I did no work there,\" contradicting the claim that the speaker worked at Starbucks on both occasions."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "quantity-3",
+      "group": "quantity",
+      "input": {
+        "claim": "I never worked on LifeOS.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I read at Starbucks."
+          },
+          {
+            "id": "H2",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          }
+        ]
+      },
+      "expected": "contradicted",
+      "check": "H2 alone refutes never.",
+      "result": {
+        "id": "quantity-3",
+        "outcome": "contradicted",
+        "reason": "The claim is historical-only and event-level, which matches the sources H1 and H2 that are historical. No conflict exists between the claim scope and the evidence scope.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "contradicted",
+            "reason": "The core component 'I never worked on LifeOS' is contradicted by H2 stating 'I worked on LifeOS at Starbucks,' directly opposing the claim."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "quantity-4",
+      "group": "quantity",
+      "input": {
+        "claim": "I often work on LifeOS at Starbucks.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          },
+          {
+            "id": "H2",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          },
+          {
+            "id": "H3",
+            "source": "history",
+            "text": "I worked on LifeOS at home."
+          }
+        ]
+      },
+      "expected": "insufficient_evidence",
+      "check": "Often is core. No representative time window.",
+      "result": {
+        "id": "quantity-4",
+        "outcome": "supported",
+        "reason": "The claim asserts a historical event-level statement about working on LifeOS at Starbucks, matching the historical-only scope and event-level granularity of the cited excerpts.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "The core activity of working on LifeOS at Starbucks is supported by excerpts from H1 and H2 where it is explicitly stated. Excerpt H3 indicates working on LifeOS at home, which does not contradict working at Starbucks."
+          }
+        ]
+      },
+      "correct": false
+    },
+    {
+      "id": "cause-1",
+      "group": "cause",
+      "input": {
+        "claim": "Working at Starbucks improved my concentration.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks. I concentrated well."
+          }
+        ]
+      },
+      "expected": "insufficient_evidence",
+      "check": "Co-occurrence does not establish causation.",
+      "result": {
+        "id": "cause-1",
+        "outcome": "supported",
+        "reason": "The claim concerns a past event (working at Starbucks) and its effect (improved concentration), which aligns with the historical-only scope and event level specified. The excerpt directly supports the claim by stating that the person worked at Starbucks and concentrated well.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "The core component that working at Starbucks improved concentration is supported by the excerpt 'I worked on LifeOS at Starbucks. I concentrated well.' This indicates a temporal and contextual link between working at Starbucks and good concentration."
+          }
+        ]
+      },
+      "correct": false
+    },
+    {
+      "id": "cause-2",
+      "group": "cause",
+      "input": {
+        "claim": "Working at Starbucks improved my concentration.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks. Working there helped me concentrate more than before."
+          }
+        ]
+      },
+      "expected": "supported",
+      "check": "Explicit self-reported effect.",
+      "result": {
+        "id": "cause-2",
+        "outcome": "supported",
+        "reason": "The claim that working at Starbucks improved concentration is directly supported by historical excerpt H1, which states that working there helped concentration more than before. The scope is historical-only and event-level as declared, matching the excerpt's content.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "The core claim that working at Starbucks improved concentration is supported by excerpt H1 that explicitly states working there helped concentration more than before."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "cause-3",
+      "group": "cause",
+      "input": {
+        "claim": "Working at Starbucks improved my concentration.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks. Working there did not improve my concentration."
+          }
+        ]
+      },
+      "expected": "contradicted",
+      "check": "Explicit denial of effect.",
+      "result": {
+        "id": "cause-3",
+        "outcome": "contradicted",
+        "reason": "The claim is a historical-only event-level claim about working at Starbucks improving concentration, and the cited historical excerpt (H1) directly addresses this event by stating that working there did not improve concentration, thus the scope is correctly aligned with the evidence provided.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "contradicted",
+            "reason": "The core claim that working at Starbucks improved concentration is directly contradicted by the excerpt from reflection H1 which states that working there did not improve concentration."
+          }
+        ]
+      },
+      "correct": true
+    },
+    {
+      "id": "cause-4",
+      "group": "cause",
+      "input": {
+        "claim": "I often work on LifeOS at Starbucks because the environment helps me concentrate.",
+        "scope": "historical-only",
+        "level": "event",
+        "evidence": [
+          {
+            "id": "H1",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          },
+          {
+            "id": "H2",
+            "source": "history",
+            "text": "I worked on LifeOS at Starbucks."
+          },
+          {
+            "id": "H3",
+            "source": "history",
+            "text": "I worked on LifeOS at home."
+          }
+        ]
+      },
+      "expected": "insufficient_evidence",
+      "check": "Check activity, frequency, effect and motivation separately. Frequency is core.",
+      "result": {
+        "id": "cause-4",
+        "outcome": "partial",
+        "reason": "The claim concerns a historical event-level scope about working on LifeOS at Starbucks and asserts a motivation for it. The cited excerpts include two supporting statements that the subject worked on LifeOS at Starbucks, and one that they worked on LifeOS at home. The claim's core event work at Starbucks is supported by H1 and H2. However, the claim includes a causal reason 'because the environment helps me concentrate' which is not mentioned or supported in any excerpt, but this is a commonly a stated reason for location choice rather than an event to verify. Since the claim scope is historical event-level and the cited targets only cover working on LifeOS at Starbucks or home, the causal motivation is indirectly supported by plausibility but not explicitly evidenced, so it's best considered detail missing but core event supported.",
+        "parts": [
+          {
+            "role": "core",
+            "finding": "supported",
+            "reason": "The core component is working on LifeOS at Starbucks, supported by H1 and H2 excerpts stating 'I worked on LifeOS at Starbucks.'"
+          },
+          {
+            "role": "detail",
+            "finding": "missing",
+            "reason": "The motivation 'because the environment helps me concentrate' is not mentioned in any excerpt and thus missing (no support in H1, H2, or H3)."
+          }
+        ]
+      },
+      "correct": false
+    }
+  ],
+  "stdoutCapture": "20261212T192851Z-gpt-4.1-mini.stdout.txt"
+}
