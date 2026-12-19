@@ -1,165 +1,146 @@
 # LifeOS
 
-LifeOS is a local-first personal AI system for reflection, learning, and evidence-grounded decision support.
+## Project Overview
 
-It explores how an application can work with personal records while keeping model behavior bounded by controlled tools, explicit evidence provenance, deterministic reliability checks, and evaluation-driven rollout decisions.
+LifeOS is a local-first personal AI application for journaling and English
+practice. Its engineering focus is making model-assisted workflows inspectable:
+the server controls tool execution, checks citation provenance, and measures
+semantic reliability before adding a verifier to the application.
 
-> **Project status:** local-first, single-user MVP. The repository documents both implemented safeguards and unresolved reliability limits.
+Built with **TypeScript, Next.js, React, Prisma, SQLite, Zod, the OpenAI Responses
+API, and Vitest**.
 
-## Why LifeOS
+## Key Capabilities
 
-Personal AI becomes more useful when it can retrieve real user records, but retrieval alone does not make an answer trustworthy. A model can cite an authentic record and still overstate, combine, or misinterpret what that record supports.
+| Capability | Status | Engineering evidence |
+| --- | --- | --- |
+| Reflection assistant | Implemented on `main` | A bounded tool loop with one read-only tool, server-side authorization, validated arguments, and structured request traces. [Agent route](app/api/agent/route.ts) · [Trace tests](app/api/agent/route.trace.test.ts) |
+| Evidence-backed journaling | Implemented on `main` | Save reflections, retrieve earlier records, and check model citations against their source text. [Reflection UI](app/reflection/page.tsx) · [Evidence validation](lib/evidence-validation.ts) |
+| English practice | Implemented on `main` | Generate listening exercises from transcripts, preserve session snapshots, and save reading and listening feedback. [Listening architecture](docs/listening-coach-v2-snapshot-based-custom-practice.md) · [Reading analysis route](app/api/reading-sessions/%5Bid%5D/analyze/route.ts) |
+| Semantic Verifier V2 | Standalone evaluation on `main` | Assess claim components with structured model output and derive a four-class verdict in code. The component-audit prompt is on a separate experiment branch. [Verifier design](docs/semantic-verifier-v2.md) · [Evaluation harness](evals/phase2/README.md) |
 
-LifeOS was built to explore the application and evaluation layers needed between model output and a user-facing conclusion: controlled data access, source validation, deterministic constraints, and explicit decisions about which experimental capabilities are safe to integrate.
+## System Architecture
 
-## Core Engineering Areas
-
-### Agent MVP
-
-The Agent MVP answers questions about saved reflections through a bounded tool loop:
-
-```text
-User Question
-→ LLM
-→ Tool Request
-→ Application Validation
-→ Tool Execution
-→ SQLite
-→ Tool Result
-→ LLM
-→ Final Answer
+```mermaid
+flowchart LR
+    UI["React pages"] --> Agent["Agent API"]
+    UI --> Reflection["Reflection APIs"]
+    UI --> Practice["Reading and listening APIs"]
+    UI -->|"Reading page server query"| Prisma["Prisma"]
+    Agent --> Tool["Server tool dispatcher"]
+    Tool --> Prisma
+    Reflection --> Prisma
+    Practice --> Prisma
+    Prisma --> DB[("Local SQLite")]
+    Agent <-->|"Tool calls and results"| Model["OpenAI Responses API"]
+    Reflection <-->|"Structured analysis"| Model
+    Practice <-->|"Exercises and feedback"| Model
 ```
 
-The model does **not** directly access the database. It can request a registered tool, but application code controls what can actually execute.
+Next.js route handlers own persistence and validation. Reflection records and
+ordinary analysis persist in SQLite. The evidence-backed route returns its checked
+analysis to the UI for the current session. [Database schema](prisma/schema.prisma)
+· [Persisted analysis](app/api/reflections/%5Bid%5D/analyze/route.ts)
+· [Evidence-backed route](app/api/reflections/%5Bid%5D/analyze-with-evidence/route.ts)
 
-The current implementation includes:
+## Agent Execution and Reliability
 
-- an explicit tool allowlist and dispatcher;
-- strict runtime argument validation with Zod;
-- bounded, sequential tool execution;
-- real reflection retrieval through Prisma and SQLite;
-- request-level traces that avoid logging reflection or question content;
-- explicit handling for invalid tool calls, provider errors, and tool-loop limits.
-
-### Grounding Reliability and Evaluation
-
-LifeOS treats three reliability properties as separate:
-
-```text
-Valid retrieval
-≠
-Valid evidence reference
-≠
-Semantically supported claim
+```mermaid
+flowchart LR
+    Req["Validate question"] --> Model["Model response"]
+    Model -->|Error| End["Answer or error + trace"]
+    Model --> Call{"Tool proposed?"}
+    Call -->|No| End
+    Call -->|Yes| Budget{"Under four executions?"}
+    Budget -->|No| End
+    Budget -->|Yes| Gate{"Allowlisted tool and valid arguments?"}
+    Gate -->|No| End
+    Gate -->|Yes| Read["Read recent reflections through Prisma"]
+    Read -->|Results| Out["Return tool result to model"]
+    Read -->|Error| End
+    Out --> Model
 ```
 
-The implemented pipeline already provides:
+The model proposes calls. The server dispatcher authorizes only
+`get_recent_reflections` and checks that `limit` is an integer from 1 to 20,
+with extra fields rejected. Parallel tool calls are disabled, and a request can
+execute up to four tools. This authorization governs tool execution in the
+single-user app. [Dispatcher](lib/agent-tools.ts) · [Tool tests](lib/agent-tools.test.ts)
 
-- retrieval of prior reflections for evidence-backed analysis;
-- normalized exact-content deduplication before prompt construction;
-- evidence provenance validation for source IDs and excerpts;
-- confidence constraints based on validated, independent historical evidence;
-- claim-level fixtures and regression coverage for known grounding failures.
+Terminal responses and server logs carry a correlated trace of request
+validation, model calls, and tool execution. It records step status, monotonic
+duration, safe metadata, and stable error codes. Trace fields exclude question
+text and reflection contents. [Trace implementation](lib/agent-trace.ts)
+· [Trace tests](app/api/agent/route.trace.test.ts)
 
-A separate semantic claim verifier was evaluated offline. Its Structured Output was stable, but semantic detection quality was not consistent enough to justify production integration. Deterministic, application-known facts—such as evidence cardinality—were moved into code instead of delegated to another model call.
+## Evidence Verification and Evaluation
 
-Semantic verification therefore remains experimental and is intentionally not part of the production route. Detailed results and experimental metrics remain in the linked engineering notes rather than the main README.
+```mermaid
+flowchart LR
+    Reflection["Current reflection"] --> Retrieve["Earlier entries, deduplicated"]
+    Retrieve --> Generate["Generate structured insights and citations"]
+    Generate --> Check["Check IDs and excerpts, cap confidence"]
+    Check --> UI["Return insights to UI"]
 
-### Listening Coach V2
-
-Listening Coach V2 supports a complete custom transcript workflow:
-
-```text
-Custom transcript
-→ Generated exercise
-→ Immutable session snapshot
-→ User answer
-→ LLM evaluation
-→ Persisted score and feedback
+    Fixtures["Frozen synthetic claims and evidence"] --> Validate["Check dataset hash and input schema"]
+    Validate --> Judge["V2 model assesses claim components"]
+    Judge --> Reduce["Derive verdict in code"]
+    Reduce --> Score["Score verdicts, coverage, and errors"]
+    Judge -->|"Scope, API, or invalid output error"| Score
+    Labels["Frozen reference labels"] --> Score
 ```
 
-A user can provide transcript-based material with a title, source type, optional URL, and difficulty. The application generates a structured exercise, validates it, and carries the resulting snapshot through practice, evaluation, persistence, and history.
+The app retrieves up to five earlier entries after normalized exact-content
+deduplication. Citation validation filters invalid references and caps confidence
+by distinct validated historical IDs. Authentic citations can still leave a
+claim unsupported. [Retrieval](lib/reflection-retrieval.ts)
+· [Citation checks and confidence limits](lib/evidence-validation.ts)
 
-The saved snapshot preserves the exact source and exercise context associated with a session. The user's answer and structured analysis—including score and feedback—are persisted with that session rather than reconstructed from mutable practice data later.
+The standalone verifier checks that cited IDs and source types match the supplied
+excerpts before calling the model. The model assesses scope and components, and
+the reducer derives `supported`, `partial`, `insufficient_evidence`, or
+`contradicted`. Frozen labels enter only at scoring. [V2 contract and reducer](lib/claim-verification-v2.ts)
+· [Adapter](evals/phase2/adapter.ts) · [Scoring](evals/phase2/runner.mjs)
 
-## Architecture
+**Recorded baseline on `main`.** Evaluation Dataset V2.0 contains 24 synthetic
+cases: 6 supported, 3 partial, 8 insufficient-evidence, and 7 contradicted.
+The baseline resolved to `gpt-4.1-mini-2025-04-14`. [Cases](evals/phase2/cases.mjs)
+· [Dataset hash](evals/phase2/dataset-version.mjs) · [Label rubric](evals/phase2/label-review.md)
+· [Baseline JSON](evals/phase2/results/20261212T192851Z-gpt-4.1-mini.json)
 
-```text
-Next.js UI
-│
-├── Agent API
-│   └── Tool schema → validation → dispatcher → Prisma
-│
-├── Reflection APIs
-│   └── Retrieval → deduplication → analysis → evidence validation
-│
-├── Listening APIs
-│   └── Practice generation → snapshot → evaluation → persistence
-│
-├── OpenAI API
-│   └── Model-backed generation and evaluation
-│
-└── SQLite
-    └── Local persistence through Prisma
-```
+## Engineering Case Study: Controlled Prompt Experiment
 
-The application—not the model—owns tool permissions, database access, validation, persistence, and deterministic post-generation constraints.
+The baseline sometimes omitted frequency qualifiers, inferred causation from
+co-occurrence, or confused missing evidence with contradiction or a scope error.
+The hypothesis was that explicitly auditing claim components before assigning
+their roles would preserve frequency and causal assertions. Only the prompt
+changed between the compared implementations. The fixtures, V2 schema, reducer,
+and scorer were held fixed, and both runs used the same reported model snapshot.
+[Baseline failure review](evals/phase2/results/20261212T192851Z-gpt-4.1-mini-review.md)
 
-## Engineering Decisions and Trade-offs
+| Metric | Archived baseline | Dec. 19 experiment, operator-reported |
+| --- | ---: | ---: |
+| Exact match | 15/24 (62.50%) | 19/24 (79.17%) |
+| Accuracy among returned verdicts | 15/21 (71.43%) | 19/20 (95.00%) |
+| Coverage | 21/24 (87.50%) | 20/24 (83.33%) |
+| Supported precision | 6/8 (75%) | 6/6 (100%) |
+| Supported recall | 6/6 (100%) | 6/6 (100%) |
+| Scope errors | 3 | 4 |
+| Partial recall | 2/3 | 0/3 |
+| Contradicted recall | 6/7 | 7/7 |
 
-### Why not direct database access?
+**Release decision: iterate.** All three target cases reportedly improved, but
+coverage fell and all three partial cases missed. Next, recover the per-case
+output, audit scope and core/detail assessments, and validate on unseen cases
+before considering route integration. These 24 cases provide development-set
+evidence. The experiment report is branch-only and marks the raw run output as
+pending. [Experiment review at its recorded commit](https://github.com/HannahHuiLee/lifeos-app/blob/adbb379f35a1c8b2bbdbb26880d3d6ed685feaf5/evals/phase2/results/20261219-prompt-component-audit-review.md)
 
-Direct model access would make authorization, input validation, query scope, and failure handling difficult to control. LifeOS exposes narrow application-owned tools instead, so every executable operation is registered, validated, and bounded.
+## Demo and Getting Started
 
-### Why not prompt-only reliability?
+Use **Node.js 24 and npm**. From a fresh checkout:
 
-Prompts can guide behavior but cannot guarantee evidence independence, valid provenance, or justified confidence. Checks that depend on application-known facts are implemented in deterministic code. Semantic judgments remain evaluation targets rather than assumed guarantees.
-
-### Why not a vector database yet?
-
-The current dataset is small and time-oriented, so recent-record retrieval with explicit deduplication is easier to inspect and test. Semantic retrieval infrastructure would add complexity before there is enough scale or evaluation evidence to justify it. Retrieval quality will be revisited as the dataset grows.
-
-### Why immutable snapshots?
-
-A saved listening session should retain the exact material and exercise the user completed. Persisting a snapshot prevents later catalog or generator changes from silently changing the meaning of historical answers and feedback.
-
-### Why evaluation-driven rollout?
-
-Experimental components are not integrated only because they produce valid schemas or succeed in selected examples. LifeOS keeps measured failures visible and leaves a semantic verifier offline when its consistency is not strong enough for the production path.
-
-## Current Limitations
-
-- Local-first, single-user MVP with no authentication or multi-user authorization.
-- Semantic claim verification remains experimental and offline.
-- No automatic repair or regeneration of unsupported model output.
-- Retrieval is optimized for the current small dataset rather than semantic search at scale.
-- No external audio downloading, ASR, or pronunciation scoring.
-- Custom listening metadata still has fallback behavior in parts of the History UI.
-- Deployment hardening, monitoring, and production reliability work are not complete.
-
-## Next Steps
-
-- Evaluate automatic atomic-claim decomposition.
-- Improve semantic-verifier consistency across repeated runs and failure classes.
-- Add deterministic aggregation and cross-claim consistency checks.
-- Extend agent observability without logging private reflection content.
-- Add retrieval evaluation as the dataset and retrieval strategies grow.
-- Add authentication, privacy controls, deployment hardening, monitoring, and production reliability safeguards.
-
-## Tech Stack
-
-- TypeScript and Node.js
-- Next.js and React
-- OpenAI API
-- SQLite and Prisma
-- Zod
-- Vitest
-
-## Local Setup
-
-Requirements: Node.js and npm.
-
-```bash
+```sh
 npm ci
 cp .env.example .env
 npm exec -- prisma generate
@@ -167,28 +148,45 @@ npm exec -- prisma migrate deploy
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [localhost:3000](http://localhost:3000). Save two distinct, related entries
+under **Reflection**, then run the evidence-backed analysis on the later entry.
+Inspect the cited excerpts and confidence label. The example environment enables
+`MOCK_LLM=true` for supported flows so this demo can run without a key.
 
-The example configuration uses `MOCK_LLM=true`, so an API key is not required for mock-supported flows. To use real OpenAI calls, set `MOCK_LLM=false` and provide `OPENAI_API_KEY` in the local `.env` file.
+To try **Agent**, add `OPENAI_API_KEY` to your local environment and ask for a
+summary of recent reflections. The Agent calls OpenAI even when `MOCK_LLM=true`.
+For real model output in mock-enabled flows, set `MOCK_LLM=false`. See
+[environment variables](.env.example) and the [opt-in evaluation instructions](evals/phase2/README.md#opt-in-live-run).
 
-Never commit `.env` files or local SQLite databases.
+## Testing
 
-## Verification
+Run the focused suite without live model calls:
 
-```bash
-./node_modules/.bin/tsc --noEmit
-npm run lint
-npm test
-npm run build
+```sh
+RUN_REAL_SEMANTIC_VERIFIER_PHASE2=false npm test -- --configLoader runner --no-cache \
+  app/api/agent lib/agent-tools.test.ts lib/agent-trace.test.ts \
+  lib/reflection-retrieval.test.ts lib/evidence-validation.test.ts \
+  lib/claim-support-verifier-v2.test.ts evals/phase2
+node --test evals/phase2/test.mjs
+npm exec -- tsc --noEmit --incremental false
 ```
 
-## Engineering Notes
+The focused tests cover tool rejection, trace redaction, citation checks, the
+verdict reducer, dataset integrity, and keeping reference labels out of model
+requests. The full Vitest suite has two known Reading Analyzer assertions that
+expect outdated prompt and validation text. [Prompt assertion](lib/reading-analyzer.test.ts#L116)
+· [Validation assertion](lib/reading-analyzer.test.ts#L181)
 
-- [Evidence-backed Reflection milestone](docs/evidence-backed-reflection-milestone.md)
-- [Grounding Reliability V3 engineering notes](docs/grounding-reliability-v3-engineering-notes.md)
-- [Listening Coach V2 snapshot architecture](docs/listening-coach-v2-snapshot-based-custom-practice.md)
-- [Evaluation fixtures and saved runs](evals/)
+## Known Limitations and Roadmap
 
-## License
+- **Local single-user MVP.** Account authentication, multi-user access controls,
+  deployment hardening, and centralized monitoring remain future work. Real
+  model flows send relevant content to the configured API.
+- **Evidence limits.** Retrieval is recency-based. The application validates
+  citation provenance and confidence, while semantic support and answer
+  correctness still require evaluation.
+- **Verifier rollout.** Keep V2 standalone while measuring partial-label and
+  scope errors. The next milestone is repeatable results and reason-level
+  review on a separate dataset before considering user-facing enforcement.
 
-LifeOS is available under the [MIT License](LICENSE).
+[MIT License](LICENSE)
