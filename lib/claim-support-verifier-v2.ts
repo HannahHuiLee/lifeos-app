@@ -34,6 +34,15 @@ When aligned, assess every material component, including at least one core compo
 Treat essential conjuncts, relationships, and essential quantifiers as core. Mark a
 component as detail only if the core remains a complete claim without it. In each reason,
 identify the component and cite the relevant reflection IDs or explain what is missing.
+Before assigning roles or findings, perform a component audit: enumerate every asserted
+activity, subject, location, quantifier or frequency term, negation, conjunction, comparison,
+and causal or motivational relationship. A component is core when removing it changes the
+claim's truth conditions. Therefore terms such as often, usually, always, never, both, or
+each, and relationships expressed by because, caused, improved by, or helped are core unless
+the claim remains semantically complete without them. Do not treat a plausible motive or
+causal explanation as supported merely because two facts co-occur or happen in sequence;
+require a direct self-report, comparison, or other evidence that explicitly establishes the
+relationship. Report missing support for the relationship itself.
 Use supported for direct support, missing for lack of support, and contradicted for
 explicit incompatible evidence about the same subject, time, and property. Direct
 counterevidence takes priority even if other excerpts support the component. Different
