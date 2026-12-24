@@ -57,11 +57,61 @@ run invokes the verifier sequentially 24 times, with one Responses API call per
 case at the application level. SDK retries may issue additional HTTP requests.
 
 The run prints the dataset version and digest, requested model, aggregate metrics,
-and per-case predictions, reasons, and parsed assessments when available. It does
-not write a report file or retain the raw provider response. Capture stdout if
-per-case predictions and reasons are needed for later analysis. The live test checks that a report was produced and at least one verdict
-was returned. It does not require labels to match to pass. Read the report to
-assess semantic performance.
+and per-case predictions, reasons, and parsed assessments when available.
+The live test checks that a report was produced and at least one verdict was
+returned. Read the report to assess semantic performance.
+
+## Evaluation diagnostics V1
+
+Set `PHASE2_DIAGNOSTICS_DIR` to a writable local directory when opting in to the
+live command above. Leave it unset for the existing stdout-only behavior. The
+diagnostics directory flag alone does not enable live evaluation. Collection
+runs only on the frozen synthetic Phase 2 dataset.
+
+Each run writes a unique `phase2-<runId>.diagnostics.v1.json` file. A complete
+temporary file is published to that name without replacing an existing file.
+The destination filesystem must support hard links. The artifact contains:
+
+- `schemaVersion`, `runId`, dataset version and SHA-256, requested model when
+  safe to record, start and finish timestamps, and evaluation `runStatus`.
+- A `cases` array identified by `caseId`, with the observed `verifier` stage, gate outcome,
+  reducer status, schema-valid assessment, and verdict where available. An API
+  failure can include the numeric HTTP status. The `outcome` field comes from
+  the same evaluation row used by the existing scorer.
+
+Resolve inputs and expected labels from the dataset version, hash, and case ID.
+Successful and rejected assessments retain the model's scope decision and
+parsed components when available. SDK parse failures may have no assessment.
+An empty array represents an observed empty array. Unavailable fields are
+omitted. The artifact stores no raw provider response, full prompt, request
+body, headers, or raw exceptions. Read the diagnostic state as follows:
+
+- `stage` is the last verifier stage reached. `input` and `configuration`
+  cover input validation and credential setup. `request` covers the SDK call,
+  and `sdk_parse` identifies a parse error from that call. The remaining stages
+  are the application checks in order: `assessment_schema`, `claim_id`,
+  `scope_alignment`, and `core_required`.
+- `gate: stopped` means the verifier exited before clearing all checks.
+  `gate: passed` means it cleared them. A successful case records
+  `stage: core_required` because that is the last gate reached, together with
+  `gate: passed` and `reducer: completed`.
+- `reducer: not_run` means the reducer was never invoked. `completed` means it
+  returned a verdict. `failed` means execution entered the reducer and did not
+  return a verdict. Only `completed` records a verifier `verdict`.
+
+Diagnostic text is redacted, then capped at 2,000 characters plus a truncation
+marker. `reasonTruncated: true` marks a capped reason on the assessment or on
+the individual component. `claimIdTruncated: true` marks a capped assessment
+ID. `componentsTruncated: true` marks an incomplete component array. Only the
+first 32 components are included. Absent flags mean the corresponding value
+was not capped, though strings can still contain redactions. Treat a flagged
+array as a prefix, even when the artifact includes the original verdict. The
+evaluator computes its verdict and score from the original values.
+
+Handled aborts save observations collected so far, without outcome rows for
+unexecuted cases. Forced termination before publication can lose the artifact
+and leave a temporary directory. Collector and writer failures are reported
+separately without replacing the evaluation score or original exception.
 
 ## Metrics
 

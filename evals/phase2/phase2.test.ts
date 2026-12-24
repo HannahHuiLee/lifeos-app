@@ -5,6 +5,11 @@ import { createPhase2Adapter, runPhase2Evaluation, toVerifierInput, validatePhas
 import cases from './cases.mjs';
 import { labels, score } from './runner.mjs';
 import { assertFrozenPhase2Cases } from './dataset';
+import { runPhase2WithDiagnostics } from './diagnostics';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { datasetV2 } from './dataset-version.mjs';
 
 const fixtures = validatePhase2Cases();
 const result = {
@@ -79,6 +84,84 @@ describe('Phase 2 fixtures and verifier adapter', () => {
     it('rethrows unexpected exceptions unchanged', async () => {
         const bug = new TypeError('Unexpected programming error');
         await expect(runPhase2Evaluation(mockVerifier().mockRejectedValueOnce(bug))).rejects.toBe(bug);
+    });
+
+    it('keeps the score and original failures when the outcome collector throws', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const failure = new TypeError('Unexpected programming error');
+        const failingCollector = () => { throw new Error('Collector failed'); };
+        try {
+            const original = await runPhase2Evaluation(mockVerifier());
+            await expect(runPhase2Evaluation(mockVerifier(), { onOutcome: failingCollector })).resolves.toEqual(original);
+            const verify = mockVerifier().mockResolvedValueOnce({ ...result, components: [...result.components] })
+                .mockRejectedValueOnce(failure);
+            await expect(runPhase2Evaluation(verify, { onOutcome: failingCollector })).rejects.toBe(failure);
+            expect(warn).toHaveBeenCalledTimes(25);
+        } finally {
+            warn.mockRestore();
+        }
+    });
+});
+
+describe('Phase 2 diagnostic artifacts', () => {
+    it('writes unique complete files and preserves observed cases when a run aborts', async () => {
+        const directory = await mkdtemp(join(tmpdir(), 'lifeos-phase2-test-'));
+        const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+        const failure = new TypeError('PRIVATE_ABORT_BODY');
+        const historical = 'historical.json';
+        try {
+            await writeFile(join(directory, historical), 'original', { flag: 'wx' });
+            const verify = mockVerifier().mockImplementationOnce(async (input, observer) => {
+                observer?.({ stage: 'core_required', gate: 'passed', reducer: 'completed', verdict: 'supported' });
+                return { ...result, claimId: input.claim.claimId, components: [...result.components] };
+            }).mockImplementationOnce(async (_input, observer) => {
+                observer?.({ stage: 'request', gate: 'stopped', reducer: 'not_run' });
+                throw failure;
+            });
+            await expect(runPhase2WithDiagnostics(directory, verify)).rejects.toBe(failure);
+            expect(verify).toHaveBeenCalledTimes(2);
+            const [partialFile] = (await readdir(directory)).filter((name) => name !== historical);
+            const partial = await readFile(join(directory, partialFile), 'utf8');
+            expect(JSON.parse(partial)).toMatchObject({
+                schemaVersion: 1, dataset: datasetV2, runStatus: 'aborted',
+                cases: [
+                    { caseId: fixtures[0].id, outcome: 'supported', verifier: { reducer: 'completed' } },
+                    { caseId: fixtures[1].id, verifier: { reducer: 'not_run' } },
+                ],
+            });
+            expect(JSON.parse(partial).cases[1]).not.toHaveProperty('outcome');
+            expect(partial).not.toContain('PRIVATE_ABORT_BODY');
+
+            await runPhase2WithDiagnostics(directory, mockVerifier());
+            const remaining = (await readdir(directory)).filter((name) => name !== historical && name !== partialFile);
+            expect(remaining).toHaveLength(1);
+            expect(remaining[0]).toMatch(/^phase2-.*\.diagnostics\.v1\.json$/);
+            expect(JSON.parse(await readFile(join(directory, remaining[0]), 'utf8')).runStatus).toBe('completed');
+            expect(await readFile(join(directory, partialFile), 'utf8')).toBe(partial);
+            expect(await readFile(join(directory, historical), 'utf8')).toBe('original');
+        } finally {
+            info.mockRestore();
+            await rm(directory, { recursive: true, force: true });
+        }
+    });
+
+    it('reports persistence failures separately from a completed score or an original exception', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const persist = vi.fn<NonNullable<Parameters<typeof runPhase2WithDiagnostics>[2]>>()
+            .mockRejectedValue(new Error('PRIVATE_WRITER_ERROR'));
+        const failure = new TypeError('Unexpected verifier failure');
+        try {
+            const original = await runPhase2Evaluation(mockVerifier());
+            await expect(runPhase2WithDiagnostics('unused-path', mockVerifier(), persist)).resolves.toEqual(original);
+            await expect(runPhase2WithDiagnostics('unused-path', mockVerifier().mockRejectedValueOnce(failure), persist)).rejects.toBe(failure);
+            expect(persist.mock.calls.map(([, artifact]) => artifact.runStatus)).toEqual(['completed', 'aborted']);
+            expect(warn.mock.calls).toEqual([
+                ['Phase 2 diagnostics: artifact persistence failed.'],
+                ['Phase 2 diagnostics: artifact persistence failed.'],
+            ]);
+        } finally {
+            warn.mockRestore();
+        }
     });
 });
 

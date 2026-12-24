@@ -1,10 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import OpenAI from 'openai';
 import { ClaimOutputV2Error, ClaimScopeV2Error, verifyClaimSupportV2 } from './claim-support-verifier-v2';
 import { ClaimVerdictV2Schema, deriveClaimVerdictV2, VerifyClaimV2InputSchema } from './claim-verification-v2';
 import { runPhase2Evaluation, validatePhase2Cases } from '@/evals/phase2/adapter';
+import { runPhase2WithDiagnostics } from '@/evals/phase2/diagnostics';
 
 const { parse } = vi.hoisted(() => ({ parse: vi.fn() }));
-vi.mock('openai', () => ({ default: class { responses = { parse }; } }));
+vi.mock('openai', async (importOriginal) => {
+    const { default: SDK } = await importOriginal<typeof import('openai')>();
+    return { default: class {
+        static APIError = SDK.APIError;
+        static APIConnectionError = SDK.APIConnectionError;
+        responses = { parse };
+    } };
+});
 
 const historical = { source: 'historical', reflectionId: 'h1' } as const;
 const current = { source: 'current', reflectionId: 'c1' } as const;
@@ -136,5 +145,111 @@ describe('V2 model boundary', () => {
     it('classifies malformed JSON from response parsing as an output error', async () => {
         parse.mockRejectedValue(new SyntaxError('Unexpected end of JSON input'));
         await expect(verifyClaimSupportV2(input)).rejects.toBeInstanceOf(ClaimOutputV2Error);
+    });
+});
+
+describe('V2 diagnostics', () => {
+    it('produces identical requests and scores for a full synthetic run with diagnostics on or off', async () => {
+        const fixtures = validatePhase2Cases();
+        const reason = 'Synthetic assessment.';
+        const components = [core, missingDetail];
+        const httpError = new OpenAI.APIError(503, { message: 'PRIVATE_ERROR_BODY' }, undefined, new Headers());
+        const transportError = new OpenAI.APIConnectionError({ message: 'PRIVATE_TRANSPORT_MESSAGE' });
+        const aligned = (id: string) => ({ claimId: id, scopeAlignment: 'aligned', reason, components });
+        function mockRun() {
+            parse.mockReset()
+                .mockResolvedValueOnce({ output_parsed: aligned(fixtures[0].id) })
+                .mockResolvedValueOnce({ output_parsed: { ...aligned(fixtures[1].id), scopeAlignment: 'ambiguous', components: [] } })
+                .mockResolvedValueOnce({ output_parsed: { ...aligned(fixtures[2].id), scopeAlignment: 'conflict', components: [core] } })
+                .mockRejectedValueOnce(new SyntaxError('PRIVATE_PARSER_MESSAGE'))
+                .mockResolvedValueOnce({ output_parsed: { scopeAlignment: 'aligned', extra: 'PRIVATE_CANDIDATE' } })
+                .mockResolvedValueOnce({ output_parsed: aligned('different-claim') })
+                .mockResolvedValueOnce({ output_parsed: { ...aligned(fixtures[6].id), components: [missingDetail] } })
+                .mockRejectedValueOnce(httpError)
+                .mockRejectedValueOnce(transportError);
+            for (const fixture of fixtures.slice(9)) {
+                parse.mockResolvedValueOnce({ output_parsed: aligned(fixture.id) });
+            }
+        }
+
+        const persist = vi.fn<NonNullable<Parameters<typeof runPhase2WithDiagnostics>[2]>>().mockResolvedValue('test.json');
+        const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+        try {
+            mockRun();
+            const without = await runPhase2WithDiagnostics(undefined, undefined, persist);
+            const requests = JSON.parse(JSON.stringify(parse.mock.calls));
+            expect(parse).toHaveBeenCalledTimes(24);
+            expect(persist).not.toHaveBeenCalled();
+
+            mockRun();
+            const withDiagnostics = await runPhase2WithDiagnostics('unused-test-path', undefined, persist);
+            expect(parse).toHaveBeenCalledTimes(24);
+            expect(JSON.parse(JSON.stringify(parse.mock.calls))).toEqual(requests);
+            expect(withDiagnostics).toEqual(without);
+            const artifact = persist.mock.calls[0][1];
+            expect(artifact.cases).toHaveLength(24);
+            expect(artifact.cases[0]).toEqual({
+                caseId: fixtures[0].id, outcome: 'partial',
+                verifier: { stage: 'core_required', gate: 'passed', reducer: 'completed', verdict: 'partial', assessment: aligned(fixtures[0].id) },
+            });
+            expect(artifact.cases.slice(1, 3).map(({ verifier, outcome }) => [
+                outcome, verifier?.stage, verifier?.assessment?.scopeAlignment, verifier?.assessment?.components, verifier?.reducer,
+            ])).toEqual([
+                ['scope_error', 'scope_alignment', 'ambiguous', [], 'not_run'],
+                ['scope_error', 'scope_alignment', 'conflict', [core], 'not_run'],
+            ]);
+            expect(artifact.cases.slice(3, 9).map(({ verifier, outcome }) => [
+                outcome, verifier?.stage, verifier?.assessment?.claimId, verifier?.httpStatus, verifier?.verdict, verifier?.reducer,
+            ])).toEqual([
+                ['invalid_output', 'sdk_parse', undefined, undefined, undefined, 'not_run'],
+                ['invalid_output', 'assessment_schema', undefined, undefined, undefined, 'not_run'],
+                ['invalid_output', 'claim_id', 'different-claim', undefined, undefined, 'not_run'],
+                ['invalid_output', 'core_required', fixtures[6].id, undefined, undefined, 'not_run'],
+                ['api_error', 'request', undefined, 503, undefined, 'not_run'],
+                ['api_error', 'request', undefined, undefined, undefined, 'not_run'],
+            ]);
+            expect(JSON.stringify(artifact)).not.toMatch(/PRIVATE_|mock-key|evidenceRefs|expected|output_parsed/);
+        } finally {
+            info.mockRestore();
+        }
+    });
+
+    it('isolates synchronous and asynchronous observer failures from verifier results', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const failure = new TypeError('Unexpected SDK failure');
+        try {
+            const output = { output_parsed: { claimId: 'claim-1', scopeAlignment: 'aligned', reason: core.reason, components: [core, missingDetail] } };
+            parse.mockResolvedValueOnce(output).mockResolvedValueOnce(output).mockRejectedValueOnce(failure);
+            const original = await verifyClaimSupportV2(input);
+            await expect(verifyClaimSupportV2(input, () => { throw new Error('Observer failure'); })).resolves.toEqual(original);
+            await expect(verifyClaimSupportV2(input, async () => { throw new Error('Async observer failure'); })).rejects.toBe(failure);
+            expect(warn).toHaveBeenCalledTimes(2);
+        } finally {
+            warn.mockRestore();
+        }
+    });
+
+    it('redacts and bounds diagnostic text without modifying the verifier result', async () => {
+        parse.mockImplementationOnce(async (request: { input: { content: string }[] }) => ({
+            output_parsed: {
+                claimId: 'claim-1',
+                scopeAlignment: 'aligned',
+                reason: request.input[0].content + ' mock-key Bearer token-value ' + 'y'.repeat(2500),
+                components: [core, ...Array.from({ length: 33 }, () => ({ ...core, reason: 'x'.repeat(2500) }))],
+            },
+        }));
+        const observer = vi.fn<(entry: import('./claim-support-verifier-v2').ClaimVerificationDiagnostic) => void>();
+        const result = await verifyClaimSupportV2(input, observer);
+        const snapshot = JSON.parse(JSON.stringify(observer.mock.calls[0][0]));
+        expect(snapshot.assessment.reason).toMatch(/^\[redacted prompt\] \[redacted\] Bearer \[redacted\]/);
+        expect(snapshot.assessment.reasonTruncated).toBe(true);
+        expect(snapshot.assessment).not.toHaveProperty('claimIdTruncated');
+        expect(snapshot.assessment.components[0]).toEqual(core);
+        expect(snapshot.assessment.components[1].reason).toHaveLength(2012);
+        expect(snapshot.assessment.components[1].reasonTruncated).toBe(true);
+        expect(snapshot.assessment?.components).toHaveLength(32);
+        expect(snapshot.componentsTruncated).toBe(true);
+        expect(result.components).toHaveLength(34);
+        expect(result.reason).toContain('mock-key');
     });
 });

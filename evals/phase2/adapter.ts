@@ -1,12 +1,17 @@
 import OpenAI from 'openai';
 import { z } from 'zod';
 import {
-    ClaimOutputV2Error, ClaimScopeV2Error, verifyClaimSupportV2,
+    ClaimOutputV2Error, ClaimScopeV2Error, verifyClaimSupportV2, type ClaimVerificationDiagnostic,
 } from '@/lib/claim-support-verifier-v2';
 import { ClaimVerdictV2Schema, VerifyClaimV2InputSchema } from '@/lib/claim-verification-v2';
 import cases from './cases.mjs';
 import { assertFrozenPhase2Cases } from './dataset';
-import { run } from './runner.mjs';
+import { run, type EvaluationOutcome } from './runner.mjs';
+
+type EvaluationObservers = {
+    onVerifier?: (id: string, entry: ClaimVerificationDiagnostic) => void;
+    onOutcome?: (id: string, outcome: EvaluationOutcome) => void;
+};
 
 const PackageInputSchema = z.object({
     claim: z.string(),
@@ -48,12 +53,17 @@ class EvaluationError extends Error {
     }
 }
 
-export function createPhase2Adapter(verify: typeof verifyClaimSupportV2 = verifyClaimSupportV2) {
+export function createPhase2Adapter(
+    verify: typeof verifyClaimSupportV2 = verifyClaimSupportV2,
+    onVerifier?: EvaluationObservers['onVerifier'],
+) {
     return async (input: unknown, id: string) => {
         // Invalid fixture input aborts the run rather than counting as a model failure.
         const validated = toVerifierInput(input, id);
         try {
-            const result = await verify(validated);
+            const result = onVerifier
+                ? await verify(validated, (entry) => onVerifier(id, entry))
+                : await verify(validated);
             return { verdict: result.status, reason: result.reason, parts: result.components };
         } catch (error) {
             if (error instanceof ClaimScopeV2Error) throw new EvaluationError('scope_error', error.message);
@@ -73,8 +83,11 @@ export function validatePhase2Cases(data: unknown = cases) {
     return parsed;
 }
 
-export function runPhase2Evaluation(verify: typeof verifyClaimSupportV2 = verifyClaimSupportV2) {
+export function runPhase2Evaluation(
+    verify: typeof verifyClaimSupportV2 = verifyClaimSupportV2,
+    observers?: EvaluationObservers,
+) {
     assertFrozenPhase2Cases(cases);
     const validatedCases = validatePhase2Cases();
-    return run(createPhase2Adapter(verify), validatedCases);
+    return run(createPhase2Adapter(verify, observers?.onVerifier), validatedCases, observers?.onOutcome);
 }
