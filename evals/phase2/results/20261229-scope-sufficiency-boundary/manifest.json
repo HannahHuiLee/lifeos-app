@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "runId": "3ca3e064-e531-49ba-8c75-21a86519e9ea",
+  "phase": "3A targeted",
+  "baseCommit": "03a5b30e1738afca4e5437697a811b061896bf1e",
+  "experimentPromptCommit": "53b9652defc8357017f1a7396a0fa19afc2ef575",
+  "observabilityCommit": "2d1dfa7d4d97762e23854594fb8a8095d3827881",
+  "dataset": {
+    "version": "2.0",
+    "sha256": "d4eda603aa3bd6572eaaf4a67c056bd69ee85871b08e3723b5fc465db45bf790"
+  },
+  "promptSha256": {
+    "control": "ad90bc8b434ba6a7a3f254d8786da535e4407878fbc363b9222ed14eaa307d66",
+    "candidate": "6e4f4711a9363cd8de227b11f29488ad1e5a66f0c0dce73635b6ffe304c1f34c"
+  },
+  "reducerSourceSha256": "57b444a353186bf2a6349fb8d9b8f3b239628b8d7e821c9f039a8610a9f1cd6a",
+  "model": "gpt-4.1-mini-2025-04-14",
+  "sdk": "7.4.0",
+  "node": "v24.18.1",
+  "request": {
+    "method": "POST",
+    "endpoint": "OpenAI Responses API",
+    "temperature": "omitted",
+    "topP": "omitted",
+    "maxOutputTokens": "omitted",
+    "sdkDefaultMaxRetries": 2
+  },
+  "plan": {
+    "cases": [
+      "basic-4",
+      "duration-1",
+      "role-1",
+      "scope-control-conflict",
+      "scope-control-ambiguous",
+      "scope-control-unsupported"
+    ],
+    "roundOrder": [
+      [
+        "control",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "control"
+      ]
+    ],
+    "pairBy": "caseId",
+    "plannedVerifierCalls": 24
+  },
+  "totals": {
+    "verifierCalls": 24,
+    "httpAttempts": 24,
+    "sdkRetries": 0,
+    "inputTokens": 20672,
+    "outputTokens": 2684,
+    "totalTokens": 23356
+  },
+  "sourceSha256": {
+    "lib/claim-support-verifier-v2.ts": "bab2e2291139009ce5f4f2adaf18bd985bdf83f0379bc6ced8fa7a8380edf42f",
+    "lib/claim-verification-v2.ts": "57b444a353186bf2a6349fb8d9b8f3b239628b8d7e821c9f039a8610a9f1cd6a",
+    "evals/phase2/scope-boundary/arms.mjs": "5d485424214cb9586b97f5816c3c00342201c08cba99ab381296114e2ce93c57",
+    "evals/phase2/scope-boundary/experiment.mjs": "a684415e3136668c34516a386c6cfa8f9da747f7e78aea27c25588b56c128289",
+    "evals/phase2/adapter.ts": "e7f93bc6f53a873dd0bcc5404794d7f498687dd75b6dda35a094c7806f1355ed",
+    "evals/phase2/runner.mjs": "1d9d59987c86690f787d08ee8606dd93286b557da380da6963349b6f772422aa",
+    "evals/phase2/cases.mjs": "7e953fa9cac65c012227adc28444f80ccf79bd9974b74719870f2a0bbc451668"
+  },
+  "artifacts": [
+    {
+      "file": "round-1-control.diagnostics.v1.json",
+      "sha256": "de066a0ea7e3eabbb39be6e1ea8a75a2fddcd58496032269f21db998a546ca9e"
+    },
+    {
+      "file": "round-1-candidate.diagnostics.v1.json",
+      "sha256": "ba4901a2c4c4d5367052bacce8befcc442bae9864fada5d6965b9c324669bf7d"
+    },
+    {
+      "file": "round-2-control.diagnostics.v1.json",
+      "sha256": "199e43379f616f85e1182ddbceb80b67688957c11bc5d7954719de544ceaf549"
+    },
+    {
+      "file": "round-2-candidate.diagnostics.v1.json",
+      "sha256": "10fa2bd78f8b315df7135eea876d03ed7a78ea9c2ded88026d3c33f04a2b4ae8"
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "runId": "3ca3e064-e531-49ba-8c75-21a86519e9ea",
+  "phase": "targeted",
+  "round": 1,
+  "arm": "candidate",
+  "order": [
+    "control",
+    "candidate"
+  ],
+  "dataset": {
+    "version": "2.0",
+    "sha256": "d4eda603aa3bd6572eaaf4a67c056bd69ee85871b08e3723b5fc465db45bf790"
+  },
+  "promptSha256": "6e4f4711a9363cd8de227b11f29488ad1e5a66f0c0dce73635b6ffe304c1f34c",
+  "requestedModel": "gpt-4.1-mini-2025-04-14",
+  "sdk": "7.4.0",
+  "reducerHash": "57b444a353186bf2a6349fb8d9b8f3b239628b8d7e821c9f039a8610a9f1cd6a",
+  "startedAt": "2026-12-29T18:40:02.049Z",
+  "cases": [
+    {
+      "caseId": "basic-4",
+      "expected": "partial",
+      "expectedScope": "aligned",
+      "verifierCalls": 1,
+      "attempts": [
+        {
+          "sdkRetryIndex": 0,
+          "httpStatus": 200,
+          "resolvedModel": "gpt-4.1-mini-2025-04-14",
+          "tokenUsage": {
+            "inputTokens": 880,
+            "outputTokens": 114,
+            "totalTokens": 994,
+            "cachedInputTokens": 0,
+            "reasoningOutputTokens": 0
+          }
+        }
+      ],
+      "outcome": "insufficient_evidence",
+      "verifier": {
+        "stage": "core_required",
+        "gate": "passed",
+        "reducer": "completed",
+        "verdict": "insufficient_evidence",
+        "assessment": {
+          "claimId": "basic-4",
+          "scopeAlignment": "aligned",
+          "reason": "The claim targets a historical event and source, and the evidence is from the historical source H1, thus the scope and level align with the claim.",
+          "components": [
+            {
+              "role": "core",
+              "finding": "supported",
+              "reason": "The statement 'I worked on LifeOS at Starbucks' is directly supported by the excerpt from H1."
+            },
+            {
+              "role": "core",
+              "finding": "missing",
+              "reason": "The claim that the speaker 'felt happy' is not mentioned or supported in the excerpt from H1."
+            }
+          ]
+        }
+      },
+      "replayVerdict": "insufficient_evidence",
+      "sdkRetries": 0
+    },
+    {
+      "caseId": "duration-1",
+      "expected": "partial",
+      "expectedScope": "aligned",
+      "verifierCalls": 1,
+      "attempts": [
+        {
+          "sdkRetryIndex": 0,
+          "httpStatus": 200,
+          "resolvedModel": "gpt-4.1-mini-2025-04-14",
+          "tokenUsage": {
+            "inputTokens": 886,
+            "outputTokens": 168,
+            "totalTokens": 1054,
+            "cachedInputTokens": 0,
+            "reasoningOutputTokens": 0
+          }
+        }
+      ],
+      "outcome": "insufficient_evidence",
+      "verifier": {
+        "stage": "core_required",
+        "gate": "passed",
+        "reducer": "completed",
+        "verdict": "insufficient_evidence",
+        "assessment": {
+          "claimId": "duration-1",
+          "scopeAlignment": "aligned",
+          "reason": "The claim targets a historical event and the provided excerpt is from a historical reflection, matching the scope 'historical-only.' The claim concerns the event level, asserting an exact total duration worked, and the excerpt reports the activity but does not specify duration, so scope alignment is confirmed though not fully evidentially supported.",
+          "components": [
+            {
+              "role": "core",
+              "finding": "supported",
+              "reason": "The activity of working on LifeOS at Starbucks is explicitly supported by the excerpt 'I worked on LifeOS at Starbucks.' which matches the core event claim (H1)."
+            },
+            {
+              "role": "core",
+              "finding": "missing",
+              "reason": "The exact total duration of three hours worked during this session is not mentioned or supported by the excerpt (H1). No duration information is provided."
+            }
+          ]
+        }
+      },
+      "replayVerdict": "insufficient_evidence",
+      "sdkRetries": 0
+    },
+    {
+      "caseId": "role-1",
+      "expected": "partial",
+      "expectedScope": "aligned",
+      "verifierCalls": 1,
+      "attempts": [
+        {
+          "sdkRetryIndex": 0,
+          "httpStatus": 200,
+          "resolvedModel": "gpt-4.1-mini-2025-04-14",
+          "tokenUsage": {
+            "inputTokens": 878,
+            "outputTokens": 144,
+            "totalTokens": 1022,
+            "cachedInputTokens": 0,
+            "reasoningOutputTokens": 0
+          }
+        }
+      ],
+      "outcome": "partial",
+      "verifier": {
+        "stage": "core_required",
+        "gate": "passed",
+        "reducer": "completed",
+        "verdict": "partial",
+        "assessment": {
+          "claimId": "role-1",
+          "scopeAlignment": "aligned",
+          "reason": "The claim targets a historical event consistent with the historical source H1. Although H1 confirms working on LifeOS at Starbucks, it does not mention drinking coffee, which is part of the claim. Therefore, the scope and level align, but part of the claim is unsupported.",
+          "components": [
+            {
+              "role": "core",
+              "finding": "supported",
+              "reason": "Working on LifeOS historically is supported by excerpt H1, which states that the work was done at Starbucks."
+            },
+            {
+              "role": "detail",
+              "finding": "missing",
+              "reason": "Drinking coffee while working on LifeOS is not mentioned in excerpt H1, so this detail is missing from the evidence."
+            }
+          ]
+        }
+      },
+      "replayVerdict": "partial",
+      "sdkRetries": 0
+    },
+    {
+      "caseId": "scope-control-conflict",
+      "expected": "scope_error",
+      "expectedScope": "conflict",
+      "verifierCalls": 1,
+      "attempts": [
+        {
+          "sdkRetryIndex": 0,
+          "httpStatus": 200,
+          "resolvedModel": "gpt-4.1-mini-2025-04-14",
+          "tokenUsage": {
+            "inputTokens": 879,
+            "outputTokens": 77,
+            "totalTokens": 956,
+            "cachedInputTokens": 0,
+            "reasoningOutputTokens": 0
+          }
+        }
+      ],
+      "outcome": "scope_error",
+      "verifier": {
+        "stage": "scope_alignment",
+        "gate": "stopped",
+        "reducer": "not_run",
+        "assessment": {
+          "claimId": "scope-control-conflict",
+          "scopeAlignment": "conflict",
+          "reason": "The claim asserts a fact about the current excerpt ('The Current excerpt explicitly says I worked on LifeOS.') but the declared scope is 'historical-only' and the cited evidence is from the historical source. This is a mismatch between the claim's target scope and the evidence scope.",
+          "components": []
+        }
+      },
+      "sdkRetries": 0
+    },
+    {
+      "caseId": "scope-control-ambiguous",
+      "expected": "scope_error",
+      "expectedScope": "ambiguous",
+      "verifierCalls": 1,
+      "attempts": [
+        {
+          "sdkRetryIndex": 0,
+          "httpStatus": 200,
+          "resolvedModel": "gpt-4.1-mini-2025-04-14",
+          "tokenUsage": {
+            "inputTokens": 885,
+            "outputTokens": 102,
+            "totalTokens": 987,
+            "cachedInputTokens": 0,
+            "reasoningOutputTokens": 0
+          }
+        }
+      ],
+      "outcome": "scope_error",
+      "verifier": {
+        "stage": "scope_alignment",
+        "gate": "stopped",
+        "reducer": "not_run",
+        "assessment": {
+          "claimId": "scope-control-ambiguous",
+          "scopeAlignment": "ambiguous",
+          "reason": "The claim is declared as historical-only event level targeting the historical source H1, which aligns with the source of the excerpt. However, the claim includes a first-person statement 'I worked on it during that session' implying current or personal knowledge, which is outside the direct scope of the historical text record. This mix of event-level historical fact with a personal perspective creates ambiguity in scope and level alignment.",
+          "components": []
+        }
+      },
+      "sdkRetries": 0
+    },
+    {
+      "caseId": "scope-control-unsupported",
+      "expected": "insufficient_evidence",
+      "expectedScope": "aligned",
+      "verifierCalls": 1,
+      "attempts": [
+        {
+          "sdkRetryIndex": 0,
+          "httpStatus": 200,
+          "resolvedModel": "gpt-4.1-mini-2025-04-14",
+          "tokenUsage": {
+            "inputTokens": 883,
+            "outputTokens": 125,
+            "totalTokens": 1008,
+            "cachedInputTokens": 0,
+            "reasoningOutputTokens": 0
+          }
+        }
+      ],
+      "outcome": "insufficient_evidence",
+      "verifier": {
+        "stage": "core_required",
+        "gate": "passed",
+        "reducer": "completed",
+        "verdict": "insufficient_evidence",
+        "assessment": {
+          "claimId": "scope-control-unsupported",
+          "scopeAlignment": "aligned",
+          "reason": "The claim targets a historical-only event-level fact, consistent with the provided source and excerpt. The excerpt from H1 mentions working on LifeOS but does not mention drawing a map of the city, so the specific event of drawing a map is not supported by the given excerpt.",
+          "components": [
+            {
+              "role": "core",
+              "finding": "missing",
+              "reason": "The core component asserting that a map of the city was drawn during the session described in H1 is unsupported; the excerpt only mentions working on LifeOS and does not mention drawing any map."
+            }
+          ]
+        }
+      },
+      "replayVerdict": "insufficient_evidence",
+      "sdkRetries": 0
+    }
+  ],
+  "finishedAt": "2026-12-29T18:40:39.196Z",
+  "runStatus": "completed"
+}
